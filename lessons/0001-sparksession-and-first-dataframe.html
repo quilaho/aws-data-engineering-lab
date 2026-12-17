@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0001 · A SparkSession and your first DataFrame</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js"></script>
+</head>
+<body>
+<main>
+
+<header class="lesson">
+  <div class="kicker">Module 1 · PySpark through SQL · Lesson 0001</div>
+  <h1>A SparkSession and your first DataFrame</h1>
+  <p class="lede">The win for this lesson: read the team-style raw orders file into Spark,
+  see its columns and rows, and write two small functions that pass three tests.
+  About 20 minutes.</p>
+</header>
+
+<h2>Why this comes first</h2>
+<p>Every PySpark job you will read on the team, whether it runs on EMR Serverless or
+Glue, starts the same way: get a <code>SparkSession</code>, read some data into a
+<code>DataFrame</code>, transform it, write it. This lesson covers the first two
+steps, the part every job shares.</p>
+
+<h2>1 · Explain</h2>
+
+<h3>SparkSession: your query editor tab</h3>
+<p>In Athena you open the console, pick a workgroup, and type SQL. In PySpark the
+<code>SparkSession</code> is that connection: the one object every read, query and
+setting goes through. The Spark docs call it
+<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/docs/sql-getting-started.md">“the entry point into all functionality in Spark”</a>.
+You build one with <code>SparkSession.builder … .getOrCreate()</code>; as the name says,
+<code>getOrCreate</code> returns the session that already exists, or makes one
+(<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/python/pyspark/sql/session.py">source</a>).</p>
+<span class="sidenote">Jobs on EMR Serverless use the same builder call. What changes is
+where the settings come from: <code>local[*]</code> here, the job run's configuration there.
+Module 5 shows that side.</span>
+
+<p>Locally, <code>.master("local[*]")</code> tells Spark to run inside your Python process
+“with as many worker threads as logical cores on your machine”
+(<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/docs/submitting-applications.md">Spark docs: master URLs</a>).
+No cluster needed.</p>
+
+<h3>DataFrame: a table you query with methods instead of SQL text</h3>
+<p>A <code>DataFrame</code> is a table: named columns, each with a type, and rows. Think of
+it as the result set of an Athena query that you can keep querying. Two differences
+from a Python list matter right away:</p>
+<ul>
+  <li>The rows can be spread over many machines. You don't loop over them; you ask
+  Spark for answers (<code>count()</code>, <code>show()</code>).</li>
+  <li>DataFrames are <em>lazily evaluated</em>: Spark plans the work and only runs it when
+  you ask for a result
+  (<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/python/docs/source/getting_started/quickstart_df.ipynb">PySpark quickstart</a>).
+  Module 2 goes deep on this; for now, just know <code>show()</code> and
+  <code>count()</code> are the lines that make Spark do work.</li>
+</ul>
+
+<h3>Reading a CSV is like CREATE EXTERNAL TABLE</h3>
+<table>
+  <tr><th>Athena SQL you know</th><th>PySpark</th></tr>
+  <tr><td><code>CREATE EXTERNAL TABLE orders … LOCATION 's3://…'</code></td>
+      <td><code>orders = spark.read.option("header", True).csv(path)</code></td></tr>
+  <tr><td><code>DESCRIBE orders</code></td><td><code>orders.printSchema()</code></td></tr>
+  <tr><td><code>SELECT * FROM orders LIMIT 20</code></td><td><code>orders.show()</code></td></tr>
+  <tr><td><code>SELECT COUNT(*) FROM orders</code></td><td><code>orders.count()</code></td></tr>
+  <tr><td>column list in the table editor</td><td><code>orders.columns</code> (a Python list)</td></tr>
+</table>
+<p>Two CSV reader options, both <code>false</code> by default
+(<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/docs/sql-data-sources-csv.md">Spark docs: CSV options</a>):</p>
+<ul>
+  <li><code>header</code>: use the first line as column names.</li>
+  <li><code>inferSchema</code>: guess column types, which “requires one extra pass over the
+  data”. Off means every column is a <code>string</code>. Lesson 6 explains why the team's
+  code declares types explicitly instead of turning this on.</li>
+</ul>
+
+<h2>2 · Show</h2>
+<p>From the repo root, with the venv active (<code>source .venv/bin/activate</code>):</p>
+<pre><code>python lessons/code/l0001_first_look.py</code></pre>
+<p>The script, <a href="code/l0001_first_look.py"><code>lessons/code/l0001_first_look.py</code></a>:</p>
+<pre><code>from pyspark.sql import SparkSession
+
+spark = (
+    SparkSession.builder
+    .appName("l0001-first-look")
+    .master("local[*]")
+    .getOrCreate()
+)
+spark.sparkContext.setLogLevel("WARN")  # hide Spark's INFO chatter
+
+orders = spark.read.option("header", True).csv("data/raw/orders.csv")
+
+orders.printSchema()                 # ~ Athena's DESCRIBE orders
+orders.show(truncate=False)          # ~ SELECT * FROM orders LIMIT 20
+print("columns:", orders.columns)    # a plain Python list of names
+print("rows:", orders.count())       # ~ SELECT COUNT(*) FROM orders
+
+spark.stop()</code></pre>
+<p>What you should see (Spark's startup warnings trimmed):</p>
+<pre><code>root
+ |-- order_id: string (nullable = true)
+ |-- customer_id: string (nullable = true)
+ |-- order_date: string (nullable = true)
+ |-- amount: string (nullable = true)
+ |-- status: string (nullable = true)
+
++--------+-----------+------------+---------+----------+
+|order_id|customer_id|order_date  |amount   |status    |
++--------+-----------+------------+---------+----------+
+|1001    |C001       |2024-01-05  |120.50   |SHIPPED   |
+|1002    | c002      |01/06/2024  |$1,200.00| shipped  |
+|1003    |C003       |2024-01-07  |35       |Pending   |
+|1003    |C003       |2024-01-07  |35       |pending   |
+|1004    |C004       |2024-01-08  |N/A      |CANCELLED |
+|NULL    |C005       |2024-01-09  |10.00    |shipped   |
+|        |C006       |2024-01-09  |11.00    |shipped   |
+|1005    |c007       |2024-13-45  |99.99    |Delivered |
+|1006    |C008       |2024-01-10  |NULL     |delivered |
+|1001    |C001       |2024-01-05  |120.50   |SHIPPED   |
+|1007    |C009       | 2024-01-11 |  42.10  |DELIVERED |
++--------+-----------+------------+---------+----------+
+
+columns: ['order_id', 'customer_id', 'order_date', 'amount', 'status']
+rows: 11</code></pre>
+<p>Look hard at that table; it's the data Checkpoint 1 asks you to clean. Already
+visible: every column is a <code>string</code>, two date formats, an impossible date
+(<code>2024-13-45</code>), <code>$</code> and commas in amounts, mixed-case statuses, padded
+spaces, a missing and a blank <code>order_id</code>, and duplicate orders. You'll fix each
+of those in later lessons.</p>
+<span class="sidenote">An empty field became <code>NULL</code>, but a field of spaces
+(<code>"  "</code>) did not. Spark treats “nothing” and “whitespace” differently, which
+matters in the messy-data lesson.</span>
+
+<h2>3 · Change</h2>
+<div class="box predict">
+  <p><strong>Predict first.</strong> Delete <code>.option("header", True)</code> from the read
+  line, so it reads <code>spark.read.csv("data/raw/orders.csv")</code>. Before you run it,
+  write down:</p>
+  <ol>
+    <li>What will the column names be?</li>
+    <li>What will <code>rows:</code> print?</li>
+  </ol>
+  <p>Then run the script and compare.</p>
+  <details><summary>Show what happens (after you've run it)</summary>
+  <p>The columns are named <code>_c0</code> to <code>_c4</code>, the header line becomes the
+  first data row (<code>order_id | customer_id | …</code>), and the count is
+  <strong>12</strong>. Spark doesn't know a line is a header unless you tell it. Real files on S3
+  are often headerless, so this is the first thing to check when column names look wrong.
+  Put the option back when you're done.</p>
+  </details>
+</div>
+
+<h2>4 · Exercise</h2>
+<p>Open <a href="../src/exercises/l0001_first_look.py"><code>src/exercises/l0001_first_look.py</code></a>
+and fill in the two functions:</p>
+<ul>
+  <li><code>read_orders(spark, path)</code>: read the CSV at <code>path</code> with a header.</li>
+  <li><code>shape(df)</code>: return <code>(rows, columns)</code> as a tuple.</li>
+</ul>
+<p>Run the tests:</p>
+<pre><code>pytest tests/exercises/test_l0001_first_look.py -v</code></pre>
+<p>Right now all three fail with <code>NotImplementedError</code>; that's expected. You're done
+when all three pass. Everything you need is in the example above.</p>
+
+<h3>New tooling in that file, explained once</h3>
+<ul>
+  <li><code>from __future__ import annotations</code>: lets type hints like
+  <code>tuple[int, int]</code> work on Python 3.9, the oldest version the team runs.
+  Every module in <code>src/</code> starts with it.</li>
+  <li><strong>Type hints</strong> (<code>path: str</code>, <code>-&gt; DataFrame</code>): documentation that
+  editors and checkers read. Python doesn't enforce them at run time.</li>
+  <li><code>raise NotImplementedError(...)</code>: a placeholder that fails loudly. Replace the
+  whole line with your <code>return ...</code>.</li>
+  <li><strong>pytest fixtures</strong>: the tests take <code>spark</code> and <code>raw_orders_path</code>
+  as arguments. pytest builds those in
+  <a href="../tests/conftest.py"><code>tests/conftest.py</code></a> and passes them in, one
+  shared SparkSession for the whole run, because starting the JVM is the slowest part.
+  <code>tmp_path</code> is a built-in fixture: a fresh temporary folder for each test.</li>
+</ul>
+
+<div class="box">
+  <strong>Stuck?</strong> Ask for a hint. You'll get a small one first, then a bigger one,
+  then the worked answer with reasoning if you want it.
+</div>
+
+<h2>Recall check</h2>
+<p>Answer from memory, without scrolling up. That effort is what makes it stick.</p>
+<div class="quiz">
+  <div class="q" data-answer="1" data-why="Without header, Spark names columns _c0, _c1, … and treats the header line as data. All columns are strings because inferSchema is off.">
+    <p>1. You read <code>orders.csv</code> without the header option. What does <code>printSchema()</code> show?</p>
+    <label><input type="radio"> Five typed columns named after the header</label>
+    <label><input type="radio"> Five string columns named _c0 to _c4</label>
+    <label><input type="radio"> An error: the column names are missing</label>
+  </div>
+  <div class="q" data-answer="2" data-why="inferSchema defaults to false, so the CSV reader makes every column a string unless you ask it to guess or give it a schema.">
+    <p>2. Spark read <code>amount</code> as a string. Why?</p>
+    <label><input type="radio"> The dollar signs forced the whole column</label>
+    <label><input type="radio"> CSV files cannot store any numeric values</label>
+    <label><input type="radio"> Spark guesses types only when you ask</label>
+  </div>
+  <div class="q" data-answer="0" data-why="count() runs the job and returns the number of rows, like SELECT COUNT(*).">
+    <p>3. Which is the PySpark version of <code>SELECT COUNT(*) FROM orders</code>?</p>
+    <label><input type="radio"> <code>orders.count()</code></label>
+    <label><input type="radio"> <code>orders.show(1)</code></label>
+    <label><input type="radio"> <code>orders.columns</code></label>
+  </div>
+</div>
+
+<h2>Read next</h2>
+<p><strong>Primary source:</strong> the official
+<a href="https://raw.githubusercontent.com/apache/spark/v3.5.8/python/docs/source/getting_started/quickstart_df.ipynb">PySpark DataFrame quickstart</a>
+for Spark 3.5.8 (the team's version), sections “DataFrame Creation” and “Viewing Data”.
+It's a notebook; on spark.apache.org it's rendered as the
+“Quickstart: DataFrame” page under Getting Started. Skip the pandas parts for now.</p>
+
+<div class="box ask">
+  <strong>Ask me anything.</strong> If any line above is unclear, why
+  <code>getOrCreate</code>, what the JVM has to do with Python, why the blank
+  <code>order_id</code> isn't NULL, ask in the chat. I'm your teacher for this course.
+</div>
+
+<nav class="course">
+  Reference: <a href="../reference/pyspark-for-sql-users.html">PySpark for SQL users</a> ·
+  <a href="../reference/glossary.html">Glossary</a><br>
+  Next: 0002 · <code>select</code>, <code>filter</code> and new columns (not written yet)
+</nav>
+
+</main>
+</body>
+</html>
