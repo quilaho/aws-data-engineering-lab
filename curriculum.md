@@ -23,43 +23,87 @@ item when the learner has finished its exercise, not when it has been explained.
 - [ ] Parquet, partitioned output, partition pruning and small files
 - [ ] **Checkpoint 2:** find and fix a deliberately slow job
 
-## Module 3: AWS basics
+## Module 3: Iceberg tables
+The team writes Iceberg tables, not plain Parquet folders. Taught locally first,
+with a file-based catalog, so no AWS cost.
+- [ ] What a table format adds over Parquet files: metadata, snapshots and commits
+- [ ] Create and write an Iceberg table from Spark; `CREATE TABLE`, `INSERT` and
+      `DataFrameWriterV2`, next to the Athena SQL that does the same
+- [ ] Hidden partitioning and partition transforms (`days()`, `bucket()`)
+- [ ] Upserts and deletes with `MERGE INTO`; idempotent reruns
+- [ ] Snapshots, time travel and rollback; reading the metadata tables
+- [ ] Table maintenance: compaction and snapshot expiry, and what a managed
+      service takes over
+- [ ] **Checkpoint 3:** turn the cleaned orders into an incremental Iceberg table
+      that survives a rerun without duplicates
+
+## Module 4: AWS basics
 - [ ] Account safety: billing alert, CLI setup, and no root user for daily work
 - [ ] S3: buckets, prefixes, and how Spark reads them
 - [ ] IAM: roles, policies, and reading an "access denied" error
 - [ ] The Glue Data Catalog, starting from Athena tables
+- [ ] S3 Tables: table buckets, the catalog federation, and querying from Athena
 - [ ] CloudWatch logs: finding the line that matters
 
-## Module 4: Glue
+## Module 5: EMR Serverless
+The main runtime for new work. EMR on EC2 and EKS are out of scope.
+- [ ] `spark-submit`, the driver and executors, run locally
+- [ ] Applications and job runs: run the Module 3 transform on EMR Serverless
+- [ ] Packaging: shipping `src/common/` and its dependencies to a job run
+- [ ] Spark and Iceberg configuration for an S3 Tables catalog
+- [ ] Logs and the Spark UI for a finished run; why a run failed or ran slowly
+- [ ] Executor sizing, dynamic allocation, pre-initialized capacity and cost
+- [ ] Reading a shared job framework: config, entry point and a reference job
+- [ ] **Checkpoint 4:** write a new job on the framework pattern, tested locally,
+      then run once on EMR Serverless
+
+## Module 6: Glue
+Mostly for maintaining and migrating jobs on the legacy Glue ETL stack.
 - [ ] Run a first Glue job and read its logs
 - [ ] Job parameters, and shipping `src/common/` as a wheel
 - [ ] `DynamicFrame` and `DataFrame`, and when each is used
-- [ ] Job bookmarks
-- [ ] **Checkpoint 3:** diagnose three broken Glue jobs
+- [ ] Job bookmarks, and what replaces them in an Iceberg job
+- [ ] Migrating a Glue job to the EMR Serverless pattern
+- [ ] Choosing between Glue and EMR Serverless
+- [ ] **Checkpoint 5:** diagnose three broken Glue jobs
 
-## Module 5: EMR
-- [ ] `spark-submit`, the driver and executors, run locally
-- [ ] EMR Serverless: run the Module 4 transform there
-- [ ] EMR on EC2: clusters, steps and auto-termination
-- [ ] Executor memory, cores and dynamic allocation
-- [ ] Choosing between Glue and EMR
-
-## Module 6: Lambda
+## Module 7: Orchestration with Lambda
+Scheduling is event-driven: EventBridge Scheduler and rules put messages on an
+SQS FIFO queue, and a manager Lambda submits runs and tracks them in DynamoDB.
 - [ ] A first Lambda function, its role and its logs
-- [ ] S3 events: payloads, retries and duplicate deliveries
-- [ ] Start a Glue job or EMR step with `boto3`, tested with moto
+- [ ] EventBridge Scheduler and rules: schedules, event patterns and targets
+- [ ] SQS FIFO: message groups, deduplication, visibility timeout and dead-letter queues
+- [ ] Start an EMR Serverless job run with `boto3`, tested with moto
+- [ ] Tracking run state in DynamoDB from EMR Serverless state-change events;
+      retries and idempotency
 
-## Module 7: Capstone
-- [ ] One pipeline: a file lands in S3, Lambda validates it, Glue or EMR
-      transforms it, Athena queries the result
-- [ ] Describe it in Terraform, then tear it all down
+## Module 8: Capstone
+- [ ] One pipeline: a schedule queues a run, the manager Lambda submits it to
+      EMR Serverless, the job writes an Iceberg table, Athena queries it
+- [ ] Describe it in Terraform with a small Terragrunt layout, then tear it all down
+- [ ] A CI pipeline: unit tests, `plan`, a manual gate before `apply`, a smoke test
 
 ## Questions for the team
-The answers change this plan. Record them here in general terms only.
+Answered. Recorded in general terms only.
 
-- [ ] Which Glue and EMR versions? (sets the Spark pin in `pyproject.toml`)
-- [ ] EMR on EC2, Serverless or EKS? (sets the weight of Module 5)
-- [ ] Plain Parquet, or Iceberg, Delta or Hudi? (may add a lesson to Module 2)
-- [ ] Mostly maintaining jobs or writing new ones? (maintenance means more
-      reading and debugging exercises)
-- [ ] What handles scheduling and deployment? (may change Modules 6 and 7)
+- [x] Which Glue and EMR versions? EMR Serverless on a 7.x release (Spark 3.5);
+      Glue 5.0 on the legacy ETL stack. Sets the Spark pin in `pyproject.toml`.
+- [x] EMR on EC2, Serverless or EKS? Serverless only. Module 5 is now Serverless
+      throughout; EMR on EC2 was dropped.
+- [x] Plain Parquet, or Iceberg, Delta or Hudi? Iceberg on S3 Tables (Parquet
+      files underneath; the service runs compaction and snapshot cleanup). Added
+      Module 3; the Glue Data Catalog is used mainly as a catalog, federated with
+      S3 Tables.
+- [x] Mostly maintaining jobs or writing new ones? Mostly new jobs on a shared
+      Spark/Iceberg framework, plus some maintenance and migration of legacy Glue
+      jobs. Added a framework-reading lesson, a new-job checkpoint and a migration
+      lesson.
+- [x] What handles scheduling and deployment? EventBridge Scheduler and rules,
+      SQS FIFO, DynamoDB and a manager Lambda; Terraform with Terragrunt through a
+      CI pipeline. Module 7 and the capstone now follow that pattern.
+
+## Still to confirm
+- [ ] Exact Spark, Iceberg and Python versions on the team's EMR Serverless
+      release, from its AWS release page. Set the pins to match.
+- [ ] How jobs get their Python dependencies on EMR Serverless (archived venv,
+      custom image or `--py-files`).

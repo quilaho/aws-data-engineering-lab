@@ -23,7 +23,9 @@ solve them. When the curriculum reaches one, run it with:
 pytest -m checkpoint -x -v
 ```
 
-Python 3.11 and PySpark 3.5.6 match Glue 5.1. Change both if your target differs.
+PySpark 3.5.8 targets the team's EMR Serverless 7.x release. The exact Spark and
+Python versions are still to be confirmed (see `curriculum.md`); change the pins
+to match.
 
 ## Building the wheel
 
