@@ -8,16 +8,5 @@
       "mcp__Google_Calendar",
       "mcp__DoubleTrack_Alfred"
     ]
-  },
-  "extraKnownMarketplaces": {
-    "mattpocock": {
-      "source": {
-        "source": "github",
-        "repo": "mattpocock/skills"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "mattpocock-skills@mattpocock": true
   }
 }
