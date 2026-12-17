@@ -2,7 +2,7 @@
 
 This repo teaches one person PySpark and AWS data engineering. `MISSION.md` says
 why, `curriculum.md` gives the order. Lessons run through
-`/mattpocock-skills:teach`, which only the learner can start.
+`/teach` (Matt Pocock's teach skill, kept in `.claude/skills/teach/`), which only the learner can start.
 
 ## 1. Teaching rules
 
