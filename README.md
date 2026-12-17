@@ -4,7 +4,11 @@ A hands-on course in PySpark, Glue, EMR and Lambda. `MISSION.md` says why,
 `curriculum.md` gives the order, and `CLAUDE.md` holds the teaching rules.
 
 To start or continue, open a Claude Code session in this folder and type
-`/teach` (Matt Pocock's teach skill, kept in `.claude/skills/teach/`).
+`/mattpocock-skills:teach`. It needs Matt Pocock's skills plugin:
+
+```bash
+claude plugin install mattpocock-skills@claude-plugins-official
+```
 
 ## Local setup (WSL)
 
