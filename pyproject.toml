@@ -16,21 +16,22 @@ name = "de-lab-common"
 version = "0.1.0"
 description = "Portable PySpark transforms shared by Glue, EMR, and local jobs."
 readme = "README.md"
-requires-python = ">=3.11"
+# Some team compute still runs Python 3.9, so code here must too.
+requires-python = ">=3.9"
 # Keep empty: anything listed here gets pip-installed on every Glue/EMR worker.
 dependencies = []
 
 [project.optional-dependencies]
 # Spark is provided by Glue/EMR at runtime; install it only for local runs.
-# Pinned to the Spark version in Glue 5.1 (EMR 7.14 runs 3.5.8). Change it to
-# match your target Glue / EMR release so local tests match the cluster.
-spark = ["pyspark==3.5.6"]
+# Matches the team's EMR Serverless release (Spark 3.5.8, Amazon build), so
+# local tests run the same Spark as the job runs.
+spark = ["pyspark==3.5.8"]
 aws = ["boto3>=1.34"]
 dev = [
     "de-lab-common[spark,aws]",
     "pytest>=8.0",
     "chispa>=0.10",
-    "moto[s3,glue,emr,awslambda]>=5.0",
+    "moto[s3,glue,awslambda,dynamodb,events]>=5.0",
     "build>=1.2",
 ]
 

@@ -48,17 +48,20 @@ These apply to code in `src/`. Short lesson examples may use `.show()` and `prin
 - Take job parameters from `argparse`, environment variables or config objects.
   Never hardcode paths or bucket names.
 - Catch and raise specific error types.
+- Code must run on Python 3.9: start each module with
+  `from __future__ import annotations`, and avoid `match` and other 3.10+ features.
 
 ## 3. Architecture and portability rules
 
 - `src/common/`: core DataFrame transforms, using only `pyspark.sql`. Never import
   `GlueContext` or EMR wrappers here, so the same logic runs locally, on Glue and on EMR.
-- `src/glue_jobs/`: thin Glue wrappers that create the `GlueContext`, convert
+- `src/glue_jobs/`: legacy-stack work only. Thin Glue wrappers that create the `GlueContext`, convert
   `DynamicFrame` <-> `DataFrame`, call `src/common/` and commit job bookmarks.
-- `src/emr_jobs/`: `spark-submit` entry points with `argparse`, explicit Spark
-  config and partitioned Parquet writes.
-- `src/lambdas/`: small `boto3` handlers that validate S3 events and start Glue
-  jobs or EMR steps.
+- `src/emr_jobs/`: EMR Serverless entry points with `argparse`, explicit Spark
+  and Iceberg catalog config, and Iceberg table writes (`MERGE INTO` or
+  `DataFrameWriterV2`). Writes must be safe to rerun. The main pattern for new jobs.
+- `src/lambdas/`: small `boto3` handlers: a manager that reads run requests from
+  SQS FIFO, starts EMR Serverless job runs and records their state in DynamoDB.
 - `infra/`: Terraform, added at the capstone.
 
 ## 4. AWS safety rules
@@ -67,8 +70,9 @@ These apply to code in `src/`. Short lesson examples may use `.show()` and `prin
   data or code.
 - Set a billing alert before creating the first paid resource.
 - Before anything that costs money, state the expected cost and get a yes.
-- Prefer EMR Serverless or auto-terminating clusters. End each AWS lesson by
-  deleting or stopping what it created, and check that it's gone.
+- Use EMR Serverless applications with auto-stop on. Create S3 Tables resources
+  only when a lesson needs them. End each AWS lesson by deleting or stopping what
+  it created, and check that it's gone.
 - Check versions, prices and service limits in the AWS docs; don't quote them from memory.
 
 ## 5. This repo is public
