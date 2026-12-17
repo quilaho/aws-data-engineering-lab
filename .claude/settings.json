@@ -1,4 +1,14 @@
 {
+  "permissions": {
+    "deny": [
+      "mcp__zoho-mcp",
+      "mcp__Square",
+      "mcp__TickTick",
+      "mcp__Gmail",
+      "mcp__Google_Calendar",
+      "mcp__DoubleTrack_Alfred"
+    ]
+  },
   "extraKnownMarketplaces": {
     "mattpocock": {
       "source": {
