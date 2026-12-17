@@ -11,7 +11,7 @@ To start or continue, open a Claude Code session in this folder and type
 Needs [uv](https://docs.astral.sh/uv/) and Java 17 on PATH.
 
 ```bash
-uv venv --python 3.11 && source .venv/bin/activate
+uv venv --python 3.9 && source .venv/bin/activate
 uv pip install -e ".[dev]"
 pytest
 ```
@@ -23,9 +23,10 @@ solve them. When the curriculum reaches one, run it with:
 pytest -m checkpoint -x -v
 ```
 
-PySpark 3.5.8 targets the team's EMR Serverless 7.x release. The exact Spark and
-Python versions are still to be confirmed (see `curriculum.md`); change the pins
-to match.
+PySpark 3.5.8 matches the team's EMR Serverless release. Python 3.9 is the oldest
+version the team's compute runs, so developing on it catches code that would only
+work on newer versions. Keep `from __future__ import annotations` at the top of
+each module so type hints like `str | None` still work on 3.9.
 
 ## Building the wheel
 

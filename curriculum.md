@@ -24,8 +24,9 @@ item when the learner has finished its exercise, not when it has been explained.
 - [ ] **Checkpoint 2:** find and fix a deliberately slow job
 
 ## Module 3: Iceberg tables
-The team writes Iceberg tables, not plain Parquet folders. Taught locally first,
-with a file-based catalog, so no AWS cost.
+The team's new jobs move to Iceberg tables in the coming weeks. Taught locally
+first, with a file-based catalog, so no AWS cost. The team doesn't test against a
+local catalog, so these local tests are extra coverage you bring.
 - [ ] What a table format adds over Parquet files: metadata, snapshots and commits
 - [ ] Create and write an Iceberg table from Spark; `CREATE TABLE`, `INSERT` and
       `DataFrameWriterV2`, next to the Athena SQL that does the same
@@ -49,7 +50,8 @@ with a file-based catalog, so no AWS cost.
 The main runtime for new work. EMR on EC2 and EKS are out of scope.
 - [ ] `spark-submit`, the driver and executors, run locally
 - [ ] Applications and job runs: run the Module 3 transform on EMR Serverless
-- [ ] Packaging: shipping `src/common/` and its dependencies to a job run
+- [ ] Packaging: how a CI/CD install step puts job code and dependencies where a
+      job run can find them
 - [ ] Spark and Iceberg configuration for an S3 Tables catalog
 - [ ] Logs and the Spark UI for a finished run; why a run failed or ran slowly
 - [ ] Executor sizing, dynamic allocation, pre-initialized capacity and cost
@@ -71,6 +73,7 @@ Mostly for maintaining and migrating jobs on the legacy Glue ETL stack.
 Scheduling is event-driven: EventBridge Scheduler and rules put messages on an
 SQS FIFO queue, and a manager Lambda submits runs and tracks them in DynamoDB.
 - [ ] A first Lambda function, its role and its logs
+- [ ] Lambda layers for shared dependencies
 - [ ] EventBridge Scheduler and rules: schedules, event patterns and targets
 - [ ] SQS FIFO: message groups, deduplication, visibility timeout and dead-letter queues
 - [ ] Start an EMR Serverless job run with `boto3`, tested with moto
@@ -81,7 +84,8 @@ SQS FIFO queue, and a manager Lambda submits runs and tracks them in DynamoDB.
 - [ ] One pipeline: a schedule queues a run, the manager Lambda submits it to
       EMR Serverless, the job writes an Iceberg table, Athena queries it
 - [ ] Describe it in Terraform with a small Terragrunt layout, then tear it all down
-- [ ] A CI pipeline: unit tests, `plan`, a manual gate before `apply`, a smoke test
+- [ ] A CI pipeline: unit tests, `plan`, a manual gate before `apply`, then
+      integration tests against a deployed dev environment
 
 ## Questions for the team
 Answered. Recorded in general terms only.
@@ -102,8 +106,17 @@ Answered. Recorded in general terms only.
       SQS FIFO, DynamoDB and a manager Lambda; Terraform with Terragrunt through a
       CI pipeline. Module 7 and the capstone now follow that pattern.
 
+## Follow-up answers
+- [x] Versions: Spark 3.5.8 (Amazon's build of it). Python ranges from 3.9 to
+      3.11 depending on the compute type, so code must run on 3.9: local
+      development uses 3.9 and `requires-python` is `>=3.9`.
+- [x] Iceberg: not in use yet; arrives in the next few weeks.
+- [x] Dependencies: wheels for Glue, layers for Lambda; for EMR, the CI/CD
+      install step pulls in what the job needs.
+- [x] Testing: unit tests in CI, then integration tests in a dev environment
+      after deployment. No local Iceberg catalog.
+
 ## Still to confirm
-- [ ] Exact Spark, Iceberg and Python versions on the team's EMR Serverless
-      release, from its AWS release page. Set the pins to match.
-- [ ] How jobs get their Python dependencies on EMR Serverless (archived venv,
-      custom image or `--py-files`).
+- [ ] The Iceberg version, once the team adopts it.
+- [ ] What the EMR install step does in practice (custom image, archived venv,
+      or files staged in S3), when you first see the pipeline.

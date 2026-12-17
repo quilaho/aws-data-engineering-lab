@@ -48,6 +48,8 @@ These apply to code in `src/`. Short lesson examples may use `.show()` and `prin
 - Take job parameters from `argparse`, environment variables or config objects.
   Never hardcode paths or bucket names.
 - Catch and raise specific error types.
+- Code must run on Python 3.9: start each module with
+  `from __future__ import annotations`, and avoid `match` and other 3.10+ features.
 
 ## 3. Architecture and portability rules
 
