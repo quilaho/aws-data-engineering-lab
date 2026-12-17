@@ -30,7 +30,7 @@ dev = [
     "de-lab-common[spark,aws]",
     "pytest>=8.0",
     "chispa>=0.10",
-    "moto[s3,glue,emr,lambda]>=5.0",
+    "moto[s3,glue,emr,awslambda]>=5.0",
     "build>=1.2",
 ]
 
