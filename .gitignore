@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform (state files can hold secrets)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars

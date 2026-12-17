@@ -1,9 +1,9 @@
-"""Spec for `common.orders_transform` (Module 2, Lab 1).
+"""Spec for `common.orders_transform` (Checkpoint 1, end of Module 1).
 
 These tests ARE the requirements. Read every test before you start coding:
 each one pins down one cleaning rule. Make them pass one at a time:
 
-    pytest tests/unit/test_clean_orders.py -x -v
+    pytest tests/unit/test_clean_orders.py -m checkpoint -x -v
 
 Cleaning rules
 --------------
@@ -42,6 +42,8 @@ from common.orders_transform import (
     clean_orders,
     read_raw_orders,
 )
+
+pytestmark = pytest.mark.checkpoint
 
 # The contract, restated independently of the implementation on purpose:
 # if someone "fixes" a test by editing the module's schema, these catch it.
