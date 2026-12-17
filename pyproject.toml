@@ -16,15 +16,15 @@ name = "de-lab-common"
 version = "0.1.0"
 description = "Portable PySpark transforms shared by Glue, EMR, and local jobs."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 # Keep empty: anything listed here gets pip-installed on every Glue/EMR worker.
 dependencies = []
 
 [project.optional-dependencies]
 # Spark is provided by Glue/EMR at runtime; install it only for local runs.
-# TODO(Module 4/5): pin this to the exact Spark version of your target
-# Glue / EMR release so local tests match the cluster.
-spark = ["pyspark>=3.5"]
+# Pinned to the Spark version in Glue 5.1 (EMR 7.14 runs 3.5.8). Change it to
+# match your target Glue / EMR release so local tests match the cluster.
+spark = ["pyspark==3.5.6"]
 aws = ["boto3>=1.34"]
 dev = [
     "de-lab-common[spark,aws]",
@@ -44,7 +44,9 @@ include = ["common", "common.*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-addopts = "-ra --strict-markers"
+# Checkpoints fail until solved, so skip them unless asked: pytest -m checkpoint
+addopts = "-ra --strict-markers -m 'not checkpoint'"
 markers = [
+    "checkpoint: larger exercise that combines several lessons; see curriculum.md",
     "integration: reads files from disk or touches mocked AWS services",
 ]

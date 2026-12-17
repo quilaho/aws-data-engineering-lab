@@ -1,19 +1,65 @@
-# AWS Data Engineering Lab Curriculum
+# Curriculum
 
-- [ ] **Module 1: Production Python & Packaging**
-  - Configure `pyproject.toml`, virtual environment, `logging`, type hints, and `argparse`.
-  - Build a distributable `.whl` package for `src/common/` (needed for EMR & Glue dependencies).
-- [ ] **Module 2: Portable PySpark Foundations (`src/common/`)**
-  - Define explicit `StructType` schemas, clean null/duplicate records, perform joins and window functions.
-  - Validate transformations locally in WSL using `pytest` + `chispa`.
-- [ ] **Module 3: AWS Lambda & Event Orchestration (`src/lambdas/`)**
-  - Parse S3 `ObjectCreated` event payloads, validate incoming files, and trigger downstream Glue jobs or EMR steps via `boto3`.
-  - Test locally using `moto` mocks without touching AWS.
-- [ ] **Module 4: AWS Glue ETL (`src/glue_jobs/`)**
-  - Wrap `src/common/` transforms in `GlueContext`, convert between `DynamicFrame` and `DataFrame`, and implement job bookmarks.
-  - Test locally via the `amazon/aws-glue-libs` Docker container.
-- [ ] **Module 5: AWS EMR & `spark-submit` (`src/emr_jobs/`)**
-  - Write a production `spark-submit` entrypoint with partition tuning, memory configs, and partitioned Parquet output.
-  - Run locally via `spark-submit` in WSL, then test on EMR Serverless / auto-terminating EMR cluster.
-- [ ] **Module 6: Terraform IaC & Cost Guardrails (`infra/`)**
-  - Define S3 buckets, least-privilege IAM roles, Lambda functions, Glue jobs, and EMR Serverless apps in Terraform with strict AWS billing alerts.
+Each item is roughly one lesson, taught as `CLAUDE.md` section 1 describes. Tick an
+item when the learner has finished its exercise, not when it has been explained.
+
+## Module 1: PySpark through SQL
+- [ ] What a SparkSession and a DataFrame are; read a CSV and look at it
+- [ ] `select`, `filter` and new columns, next to the SQL that does the same
+- [ ] `groupBy` and aggregates
+- [ ] Joins
+- [ ] Window functions
+- [ ] Schemas and types: `StructType`, and why not to infer
+- [ ] Messy data: trimming, `coalesce`, safe date and number parsing
+- [ ] Duplicates, and why to normalize first
+- [ ] Testing a transform: pytest, fixtures and chispa
+- [ ] **Checkpoint 1:** clean the raw orders file (`pytest -m checkpoint -x -v`)
+
+## Module 2: How Spark runs
+- [ ] Lazy evaluation: transformations, actions and the query plan
+- [ ] Partitions, stages and tasks, seen in the Spark UI
+- [ ] Shuffles: what causes them and what they cost
+- [ ] Join strategies, broadcast joins and skew
+- [ ] Parquet, partitioned output, partition pruning and small files
+- [ ] **Checkpoint 2:** find and fix a deliberately slow job
+
+## Module 3: AWS basics
+- [ ] Account safety: billing alert, CLI setup, and no root user for daily work
+- [ ] S3: buckets, prefixes, and how Spark reads them
+- [ ] IAM: roles, policies, and reading an "access denied" error
+- [ ] The Glue Data Catalog, starting from Athena tables
+- [ ] CloudWatch logs: finding the line that matters
+
+## Module 4: Glue
+- [ ] Run a first Glue job and read its logs
+- [ ] Job parameters, and shipping `src/common/` as a wheel
+- [ ] `DynamicFrame` and `DataFrame`, and when each is used
+- [ ] Job bookmarks
+- [ ] **Checkpoint 3:** diagnose three broken Glue jobs
+
+## Module 5: EMR
+- [ ] `spark-submit`, the driver and executors, run locally
+- [ ] EMR Serverless: run the Module 4 transform there
+- [ ] EMR on EC2: clusters, steps and auto-termination
+- [ ] Executor memory, cores and dynamic allocation
+- [ ] Choosing between Glue and EMR
+
+## Module 6: Lambda
+- [ ] A first Lambda function, its role and its logs
+- [ ] S3 events: payloads, retries and duplicate deliveries
+- [ ] Start a Glue job or EMR step with `boto3`, tested with moto
+
+## Module 7: Capstone
+- [ ] One pipeline: a file lands in S3, Lambda validates it, Glue or EMR
+      transforms it, Athena queries the result
+- [ ] Describe it in Terraform, then tear it all down
+
+## Questions for the team
+The answers change this plan. Record them here in general terms only.
+
+- [ ] Which Glue and EMR versions? (sets the Spark pin in `pyproject.toml`)
+- [ ] EMR on EC2, Serverless or EKS? (sets the weight of Module 5)
+- [ ] Plain Parquet, or Iceberg, Delta or Hudi? (may add a lesson to Module 2)
+- [ ] Mostly maintaining jobs or writing new ones? (maintenance means more
+      reading and debugging exercises)
+- [ ] What handles scheduling and deployment? (may change Modules 6 and 7)

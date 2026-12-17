@@ -1,11 +1,11 @@
-"""Cleaning transforms for raw order data (Module 2, Lab 1).
+"""Cleaning transforms for raw order data (Checkpoint 1, end of Module 1).
 
 Portability rule (CLAUDE.md §3): this module may import ONLY `pyspark.sql`.
 No GlueContext, no boto3, no hardcoded paths. Glue and EMR wrappers call
 these functions; they never get copied into the wrappers.
 
 Spec: tests/unit/test_clean_orders.py. Run it with:
-    pytest tests/unit/test_clean_orders.py -x -v
+    pytest tests/unit/test_clean_orders.py -m checkpoint -x -v
 """
 
 from __future__ import annotations
