@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · Glossary</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker">Reference · every lesson uses these terms</div>
+  <h1>Glossary</h1>
+</header>
+<table>
+  <tr><th>Term</th><th>Meaning in this course</th><th>First in</th></tr>
+  <tr><td>SparkSession</td><td>The entry point to Spark: the one object every read, query and setting goes through. Built with <code>SparkSession.builder…getOrCreate()</code>.</td><td><a href="../lessons/0001-sparksession-and-first-dataframe.html">0001</a></td></tr>
+  <tr><td>DataFrame</td><td>A table of named, typed columns whose rows may be spread across machines. Queried with methods, not SQL text (though SQL works too).</td><td>0001</td></tr>
+  <tr><td>Schema</td><td>A DataFrame's column names, types and nullability. See it with <code>printSchema()</code>.</td><td>0001</td></tr>
+  <tr><td>Action</td><td>A call that makes Spark run and return a result, e.g. <code>show()</code>, <code>count()</code>. Detail in Module 2.</td><td>0001</td></tr>
+  <tr><td>Lazy evaluation</td><td>Spark plans the work when you build a DataFrame and runs it only at an action.</td><td>0001</td></tr>
+  <tr><td>Master URL</td><td>Where Spark runs. <code>local[*]</code>: inside this process, one worker thread per logical core.</td><td>0001</td></tr>
+  <tr><td>Fixture</td><td>A pytest helper that builds something a test needs (here: <code>spark</code>, <code>raw_orders_path</code>, <code>tmp_path</code>) and passes it in as an argument.</td><td>0001</td></tr>
+</table>
+</main>
+</body>
+</html>
