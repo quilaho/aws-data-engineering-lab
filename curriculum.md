@@ -4,7 +4,7 @@ Each item is roughly one lesson, taught as `CLAUDE.md` section 1 describes. Tick
 item when the learner has finished its exercise, not when it has been explained.
 
 ## Module 1: PySpark through SQL
-- [ ] What a SparkSession and a DataFrame are; read a CSV and look at it
+- [x] What a SparkSession and a DataFrame are; read a CSV and look at it
 - [ ] `select`, `filter` and new columns, next to the SQL that does the same
 - [ ] `groupBy` and aggregates
 - [ ] Joins

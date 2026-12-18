@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · PySpark for SQL users</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<header class="lesson">
+  <div class="kicker">Reference · grows with each lesson</div>
+  <h1>PySpark for SQL users</h1>
+  <p class="lede">The Athena SQL you know, next to the PySpark that does the same. Spark 3.5.8.</p>
+</header>
+
+<h2>Session</h2>
+<pre><code>from pyspark.sql import SparkSession
+
+spark = (
+    SparkSession.builder
+    .appName("my-job")
+    .master("local[*]")     # local only; EMR Serverless / Glue set this for you
+    .getOrCreate()          # returns the running session, or starts one
+)
+spark.stop()                # end of a local script</code></pre>
+
+<h2>Read and look</h2>
+<table>
+  <tr><th>Athena SQL</th><th>PySpark</th><th>From</th></tr>
+  <tr><td><code>CREATE EXTERNAL TABLE … LOCATION</code></td>
+      <td><code>spark.read.option("header", True).csv(path)</code></td><td><a href="../lessons/0001-sparksession-and-first-dataframe.html">0001</a></td></tr>
+  <tr><td><code>DESCRIBE t</code></td><td><code>df.printSchema()</code></td><td>0001</td></tr>
+  <tr><td><code>SELECT * FROM t LIMIT 20</code></td><td><code>df.show()</code> · <code>df.show(5, truncate=False)</code></td><td>0001</td></tr>
+  <tr><td><code>SELECT COUNT(*) FROM t</code></td><td><code>df.count()</code></td><td>0001</td></tr>
+  <tr><td>column names</td><td><code>df.columns</code> → Python list</td><td>0001</td></tr>
+</table>
+
+<h2>CSV reader options</h2>
+<table>
+  <tr><th>Option</th><th>Default</th><th>Effect</th></tr>
+  <tr><td><code>header</code></td><td>false</td><td>First line gives column names. Off: columns are <code>_c0</code>, <code>_c1</code>, … and the header line becomes a data row.</td></tr>
+  <tr><td><code>inferSchema</code></td><td>false</td><td>Guess types with an extra pass over the data. Off: every column is <code>string</code>.</td></tr>
+</table>
+<p class="sidenote">Source: <a href="https://spark.apache.org/docs/3.5.8/sql-data-sources-csv.html">Spark 3.5.8 CSV data source docs</a>.</p>
+
+<h2>Gotchas so far</h2>
+<ul>
+  <li>An empty CSV field reads as <code>NULL</code>; a field of spaces reads as a string of spaces.</li>
+</ul>
+</main>
+</body>
+</html>
